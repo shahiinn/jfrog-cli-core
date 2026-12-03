@@ -582,6 +582,10 @@ func getMaxUniqueSnapshots(ctx context.Context, rtDetails *config.ServerDetails,
 // updateMaxUniqueSnapshots updates the local repository's setting of max unique snapshots (Maven, Gradle, NuGet, Ivy and SBT)
 // or max unique tags (Docker).
 // For repositories of other package types, this function does nothing.
+// The update never sends the repository class ('rclass'): it is taken from the source repository, and Artifactory
+// rejects a class that differs from the target's stored one (for example, a federated source with a local-typed
+// target, which is a common state since federation became an attribute of local repositories in SaaS 7.177.2).
+// Omitting it makes the request update only the max unique snapshots/tags setting, whatever the target's class is.
 func updateMaxUniqueSnapshots(ctx context.Context, rtDetails *config.ServerDetails, repoSummary *serviceUtils.RepositorySummary, newMaxUniqueSnapshots int) error {
 	serviceManager, err := createTransferServiceManager(ctx, rtDetails)
 	if err != nil {
@@ -608,11 +612,13 @@ func updateMaxMavenUniqueSnapshots(serviceManager artifactory.ArtifactoryService
 	if strings.ToLower(repoSummary.RepoType) == services.FederatedRepositoryRepoType {
 		repoParams := services.NewMavenFederatedRepositoryParams()
 		repoParams.Key = repoSummary.RepoKey
+		repoParams.Rclass = ""
 		repoParams.MaxUniqueSnapshots = &newMaxUniqueSnapshots
 		return serviceManager.UpdateFederatedRepository().Maven(repoParams)
 	}
 	repoParams := services.NewMavenLocalRepositoryParams()
 	repoParams.Key = repoSummary.RepoKey
+	repoParams.Rclass = ""
 	repoParams.MaxUniqueSnapshots = &newMaxUniqueSnapshots
 	return serviceManager.UpdateLocalRepository().Maven(repoParams)
 }
@@ -621,11 +627,13 @@ func updateMaxGradleUniqueSnapshots(serviceManager artifactory.ArtifactoryServic
 	if strings.ToLower(repoSummary.RepoType) == services.FederatedRepositoryRepoType {
 		repoParams := services.NewGradleFederatedRepositoryParams()
 		repoParams.Key = repoSummary.RepoKey
+		repoParams.Rclass = ""
 		repoParams.MaxUniqueSnapshots = &newMaxUniqueSnapshots
 		return serviceManager.UpdateFederatedRepository().Gradle(repoParams)
 	}
 	repoParams := services.NewGradleLocalRepositoryParams()
 	repoParams.Key = repoSummary.RepoKey
+	repoParams.Rclass = ""
 	repoParams.MaxUniqueSnapshots = &newMaxUniqueSnapshots
 	return serviceManager.UpdateLocalRepository().Gradle(repoParams)
 }
@@ -634,11 +642,13 @@ func updateMaxNugetUniqueSnapshots(serviceManager artifactory.ArtifactoryService
 	if strings.ToLower(repoSummary.RepoType) == services.FederatedRepositoryRepoType {
 		repoParams := services.NewNugetFederatedRepositoryParams()
 		repoParams.Key = repoSummary.RepoKey
+		repoParams.Rclass = ""
 		repoParams.MaxUniqueSnapshots = &newMaxUniqueSnapshots
 		return serviceManager.UpdateFederatedRepository().Nuget(repoParams)
 	}
 	repoParams := services.NewNugetLocalRepositoryParams()
 	repoParams.Key = repoSummary.RepoKey
+	repoParams.Rclass = ""
 	repoParams.MaxUniqueSnapshots = &newMaxUniqueSnapshots
 	return serviceManager.UpdateLocalRepository().Nuget(repoParams)
 }
@@ -647,11 +657,13 @@ func updateMaxIvyUniqueSnapshots(serviceManager artifactory.ArtifactoryServicesM
 	if strings.ToLower(repoSummary.RepoType) == services.FederatedRepositoryRepoType {
 		repoParams := services.NewIvyFederatedRepositoryParams()
 		repoParams.Key = repoSummary.RepoKey
+		repoParams.Rclass = ""
 		repoParams.MaxUniqueSnapshots = &newMaxUniqueSnapshots
 		return serviceManager.UpdateFederatedRepository().Ivy(repoParams)
 	}
 	repoParams := services.NewIvyLocalRepositoryParams()
 	repoParams.Key = repoSummary.RepoKey
+	repoParams.Rclass = ""
 	repoParams.MaxUniqueSnapshots = &newMaxUniqueSnapshots
 	return serviceManager.UpdateLocalRepository().Ivy(repoParams)
 }
@@ -660,11 +672,13 @@ func updateMaxSbtUniqueSnapshots(serviceManager artifactory.ArtifactoryServicesM
 	if strings.ToLower(repoSummary.RepoType) == services.FederatedRepositoryRepoType {
 		repoParams := services.NewSbtFederatedRepositoryParams()
 		repoParams.Key = repoSummary.RepoKey
+		repoParams.Rclass = ""
 		repoParams.MaxUniqueSnapshots = &newMaxUniqueSnapshots
 		return serviceManager.UpdateFederatedRepository().Sbt(repoParams)
 	}
 	repoParams := services.NewSbtLocalRepositoryParams()
 	repoParams.Key = repoSummary.RepoKey
+	repoParams.Rclass = ""
 	repoParams.MaxUniqueSnapshots = &newMaxUniqueSnapshots
 	return serviceManager.UpdateLocalRepository().Sbt(repoParams)
 }
@@ -673,11 +687,13 @@ func updateMaxDockerUniqueSnapshots(serviceManager artifactory.ArtifactoryServic
 	if strings.ToLower(repoSummary.RepoType) == services.FederatedRepositoryRepoType {
 		repoParams := services.NewDockerFederatedRepositoryParams()
 		repoParams.Key = repoSummary.RepoKey
+		repoParams.Rclass = ""
 		repoParams.MaxUniqueTags = &newMaxUniqueSnapshots
 		return serviceManager.UpdateFederatedRepository().Docker(repoParams)
 	}
 	repoParams := services.NewDockerLocalRepositoryParams()
 	repoParams.Key = repoSummary.RepoKey
+	repoParams.Rclass = ""
 	repoParams.MaxUniqueTags = &newMaxUniqueSnapshots
 	return serviceManager.UpdateLocalRepository().Docker(repoParams)
 }
